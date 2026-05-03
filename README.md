@@ -1,4 +1,5 @@
 
+![输入图片说明](image.png)
 
 Based on the code map provided, I can see this is a LifeBox (生活盒系统) project - a personal life management system with a Java Spring Boot backend and what appears to be a Vue.js frontend. Let me provide a comprehensive README based on the structure I've identified:
 
