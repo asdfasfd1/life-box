@@ -44,18 +44,22 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as plansApi from '../api/plans'
 const plans = ref([])
 const dialogVisible = ref(false)
 const editing = ref(false)
 const form = ref({ id: null, title: '', planDate: '', budget: 0 })
-async function loadData() { plans.value = await plansApi.getPlans() }
+async function loadData() { try { plans.value = await plansApi.getPlans() } catch { ElMessage.error('加载计划数据失败') } }
 function editPlan(row) { editing.value = true; form.value = { ...row }; dialogVisible.value = true }
 async function savePlan() {
-  if (editing.value) { await plansApi.updatePlan(form.value.id, form.value) } else { await plansApi.createPlan(form.value) }
-  dialogVisible.value = false; editing.value = false; form.value = { id: null, title: '', planDate: '', budget: 0 }; loadData()
+  try {
+    if (editing.value) { await plansApi.updatePlan(form.value.id, form.value) } else { await plansApi.createPlan(form.value) }
+    dialogVisible.value = false; editing.value = false; form.value = { id: null, title: '', planDate: '', budget: 0 }; loadData()
+    ElMessage.success(editing.value ? '更新成功' : '创建成功')
+  } catch { ElMessage.error('保存失败') }
 }
-async function toggleStatus(row) { await plansApi.togglePlanStatus(row.id, row.status === 'done' ? 'pending' : 'done'); loadData() }
-async function deletePlan(id) { await plansApi.deletePlan(id); loadData() }
+async function toggleStatus(row) { try { await plansApi.togglePlanStatus(row.id, row.status === 'done' ? 'pending' : 'done'); loadData() } catch { ElMessage.error('操作失败') } }
+async function deletePlan(id) { try { await plansApi.deletePlan(id); loadData() } catch { ElMessage.error('删除失败') } }
 onMounted(loadData)
 </script>

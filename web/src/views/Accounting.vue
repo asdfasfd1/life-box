@@ -105,6 +105,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as accApi from '../api/accounting'
 
 const categories = ref([])
@@ -114,10 +115,14 @@ const form = ref({ amount: 0, categoryId: null, date: new Date().toISOString().s
 const budgetForm = ref({ month: new Date().toISOString().slice(0, 7), amount: 0 })
 
 async function loadData() {
-  const month = budgetForm.value.month
-  summary.value = await accApi.getMonthlySummary(month)
-  transactions.value = await accApi.getTransactions()
-  categories.value = await accApi.getCategories()
+  try {
+    const month = budgetForm.value.month
+    summary.value = await accApi.getMonthlySummary(month)
+    transactions.value = await accApi.getTransactions()
+    categories.value = await accApi.getCategories()
+  } catch {
+    ElMessage.error('加载数据失败')
+  }
 }
 
 async function loadBudget() {
@@ -130,18 +135,23 @@ async function loadBudget() {
 }
 
 async function submitTransaction() {
-  await accApi.createTransaction({
-    amount: form.value.amount,
-    category: { id: form.value.categoryId },
-    date: form.value.date,
-    note: form.value.note
-  })
-  form.value.amount = 0; form.value.note = ''
-  loadData()
+  try {
+    await accApi.createTransaction({
+      amount: form.value.amount,
+      category: { id: form.value.categoryId },
+      date: form.value.date,
+      note: form.value.note
+    })
+    form.value.amount = 0; form.value.note = ''
+    ElMessage.success('记录成功')
+    loadData()
+  } catch {
+    ElMessage.error('保存失败')
+  }
 }
 
-async function removeTransaction(id) { await accApi.deleteTransaction(id); loadData() }
-async function submitBudget() { await accApi.setBudget({ month: budgetForm.value.month, amount: budgetForm.value.amount }); loadData() }
+async function removeTransaction(id) { try { await accApi.deleteTransaction(id); loadData() } catch { ElMessage.error('删除失败') } }
+async function submitBudget() { try { await accApi.setBudget({ month: budgetForm.value.month, amount: budgetForm.value.amount }); ElMessage.success('预算已设置'); loadData() } catch { ElMessage.error('设置预算失败') } }
 
 onMounted(loadData)
 </script>

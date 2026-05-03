@@ -36,17 +36,21 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as learningApi from '../api/learning'
 const projects = ref([])
 const dialogVisible = ref(false)
 const editing = ref(false)
 const form = ref({ id: null, name: '', type: 'book', progress: 0 })
-async function loadData() { projects.value = await learningApi.getProjects() }
+async function loadData() { try { projects.value = await learningApi.getProjects() } catch { ElMessage.error('加载数据失败') } }
 function editProject(row) { editing.value = true; form.value = { ...row }; dialogVisible.value = true }
 async function saveProject() {
-  if (editing.value) { await learningApi.updateProject(form.value.id, form.value) } else { await learningApi.createProject(form.value) }
-  dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', type: 'book', progress: 0 }; loadData()
+  try {
+    if (editing.value) { await learningApi.updateProject(form.value.id, form.value) } else { await learningApi.createProject(form.value) }
+    dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', type: 'book', progress: 0 }; loadData()
+    ElMessage.success(editing.value ? '更新成功' : '创建成功')
+  } catch { ElMessage.error('保存失败') }
 }
-async function removeProject(id) { await learningApi.deleteProject(id); loadData() }
+async function removeProject(id) { try { await learningApi.deleteProject(id); loadData() } catch { ElMessage.error('删除失败') } }
 onMounted(loadData)
 </script>

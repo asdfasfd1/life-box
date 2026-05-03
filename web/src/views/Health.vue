@@ -66,6 +66,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as healthApi from '../api/health'
 
 const sleepForm = ref({ date: new Date().toISOString().slice(0, 10), hours: 8 })
@@ -78,15 +79,17 @@ const calorieRecords = ref([])
 const ratingRecords = ref([])
 
 async function loadData() {
-  sleepRecords.value = await healthApi.getSleep()
-  weightRecords.value = await healthApi.getWeight()
-  calorieRecords.value = await healthApi.getCalorie()
-  ratingRecords.value = await healthApi.getRating()
+  try {
+    sleepRecords.value = await healthApi.getSleep()
+    weightRecords.value = await healthApi.getWeight()
+    calorieRecords.value = await healthApi.getCalorie()
+    ratingRecords.value = await healthApi.getRating()
+  } catch { ElMessage.error('加载健康数据失败') }
 }
-async function saveSleep() { await healthApi.saveSleep(sleepForm.value); sleepRecords.value = await healthApi.getSleep() }
-async function saveWeight() { await healthApi.saveWeight(weightForm.value); weightRecords.value = await healthApi.getWeight() }
-async function saveCalorie() { await healthApi.saveCalorie(calorieForm.value); calorieRecords.value = await healthApi.getCalorie() }
-async function saveRating() { await healthApi.saveRating(ratingForm.value); ratingRecords.value = await healthApi.getRating() }
+async function saveSleep() { try { await healthApi.saveSleep(sleepForm.value); sleepRecords.value = await healthApi.getSleep(); ElMessage.success('记录成功') } catch { ElMessage.error('保存失败') } }
+async function saveWeight() { try { await healthApi.saveWeight(weightForm.value); weightRecords.value = await healthApi.getWeight(); ElMessage.success('记录成功') } catch { ElMessage.error('保存失败') } }
+async function saveCalorie() { try { await healthApi.saveCalorie(calorieForm.value); calorieRecords.value = await healthApi.getCalorie(); ElMessage.success('记录成功') } catch { ElMessage.error('保存失败') } }
+async function saveRating() { try { await healthApi.saveRating(ratingForm.value); ratingRecords.value = await healthApi.getRating(); ElMessage.success('记录成功') } catch { ElMessage.error('保存失败') } }
 
 onMounted(loadData)
 </script>

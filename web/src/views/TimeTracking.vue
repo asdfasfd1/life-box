@@ -33,6 +33,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import * as timeApi from '../api/time'
 const currentDate = ref(new Date().toISOString().slice(0, 10))
@@ -43,12 +44,14 @@ const barChart = ref(null)
 const form = ref({ category: '工作', hours: 8 })
 const totalHours = computed(() => dayRecords.value.reduce((s, r) => s + r.hours, 0))
 async function loadDayData() {
-  dayRecords.value = await timeApi.getTimeRecords(currentDate.value)
-  weeklyStats.value = await timeApi.getWeeklyStats()
-  nextTick(initCharts)
+  try {
+    dayRecords.value = await timeApi.getTimeRecords(currentDate.value)
+    weeklyStats.value = await timeApi.getWeeklyStats()
+    nextTick(initCharts)
+  } catch { ElMessage.error('加载时间数据失败') }
 }
-async function saveRecord() { await timeApi.saveTimeRecord({ date: currentDate.value, category: form.value.category, hours: form.value.hours }); loadDayData() }
-async function removeRecord(id) { await timeApi.deleteTimeRecord(id); loadDayData() }
+async function saveRecord() { try { await timeApi.saveTimeRecord({ date: currentDate.value, category: form.value.category, hours: form.value.hours }); loadDayData() } catch { ElMessage.error('保存失败') } }
+async function removeRecord(id) { try { await timeApi.deleteTimeRecord(id); loadDayData() } catch { ElMessage.error('删除失败') } }
 function initCharts() {
   if (ringChart.value) {
     const ring = echarts.init(ringChart.value)

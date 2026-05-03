@@ -80,6 +80,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as dashApi from '../api/dashboard'
 
 const summary = ref(null)
@@ -95,13 +96,17 @@ function getMoodEmoji(score) {
 }
 
 onMounted(async () => {
-  const now = new Date()
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  summary.value = await dashApi.getMonthlySummary(month)
-  warrantyItems.value = await dashApi.getWarrantyExpiring()
-  idleItems.value = await dashApi.getIdleItems()
-  weeklyMood.value = await dashApi.getWeeklyMoodAverage()
-  overdueContacts.value = await dashApi.getOverdueContacts()
-  activeProjects.value = await dashApi.getActiveLearningProjects()
+  try {
+    const now = new Date()
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    summary.value = await dashApi.getMonthlySummary(month)
+    warrantyItems.value = await dashApi.getWarrantyExpiring()
+    idleItems.value = await dashApi.getIdleItems()
+    weeklyMood.value = await dashApi.getWeeklyMoodAverage()
+    overdueContacts.value = await dashApi.getOverdueContacts()
+    activeProjects.value = await dashApi.getActiveLearningProjects()
+  } catch {
+    ElMessage.error('加载仪表盘数据失败')
+  }
 })
 </script>

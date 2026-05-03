@@ -41,6 +41,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as moodApi from '../api/mood'
 const todayRecord = ref(null)
 const todayScore = ref(0)
@@ -58,15 +59,20 @@ function getDayColor(day) {
   return colors[record.score] || '#ebeef5'
 }
 async function saveTodayMood(score) {
-  await moodApi.saveMood({ date: new Date().toISOString().slice(0, 10), score })
-  await loadMonthData(); weeklyAvg.value = await moodApi.getWeeklyAverage()
+  try {
+    await moodApi.saveMood({ date: new Date().toISOString().slice(0, 10), score })
+    await loadMonthData(); weeklyAvg.value = await moodApi.getWeeklyAverage()
+    ElMessage.success('已记录')
+  } catch { ElMessage.error('保存失败') }
 }
 async function loadMonthData() {
-  const [y, m] = currentMonth.value.split('-').map(Number)
-  monthRecords.value = await moodApi.getMoodByMonth(y, m)
-  const todayStr = new Date().toISOString().slice(0, 10)
-  todayRecord.value = monthRecords.value.find(r => r.date === todayStr) || null
-  todayScore.value = todayRecord.value ? todayRecord.value.score : 0
+  try {
+    const [y, m] = currentMonth.value.split('-').map(Number)
+    monthRecords.value = await moodApi.getMoodByMonth(y, m)
+    const todayStr = new Date().toISOString().slice(0, 10)
+    todayRecord.value = monthRecords.value.find(r => r.date === todayStr) || null
+    todayScore.value = todayRecord.value ? todayRecord.value.score : 0
+  } catch { ElMessage.error('加载心情数据失败') }
 }
 onMounted(async () => { await loadMonthData(); weeklyAvg.value = await moodApi.getWeeklyAverage() })
 </script>

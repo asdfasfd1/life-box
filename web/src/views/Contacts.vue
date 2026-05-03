@@ -34,18 +34,22 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as contactsApi from '../api/contacts'
 const contacts = ref([])
 const dialogVisible = ref(false)
 const editing = ref(false)
 const form = ref({ id: null, name: '', relationship: '', lastContactDate: '' })
-async function loadData() { contacts.value = await contactsApi.getContacts() }
+async function loadData() { try { contacts.value = await contactsApi.getContacts() } catch { ElMessage.error('加载联系人数据失败') } }
 function editContact(row) { editing.value = true; form.value = { ...row }; dialogVisible.value = true }
 async function saveContact() {
-  if (editing.value) { await contactsApi.updateContact(form.value.id, form.value) } else { await contactsApi.createContact(form.value) }
-  dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', relationship: '', lastContactDate: '' }; loadData()
+  try {
+    if (editing.value) { await contactsApi.updateContact(form.value.id, form.value) } else { await contactsApi.createContact(form.value) }
+    dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', relationship: '', lastContactDate: '' }; loadData()
+    ElMessage.success(editing.value ? '更新成功' : '添加成功')
+  } catch { ElMessage.error('保存失败') }
 }
-async function recordedContact(row) { await contactsApi.recordContact(row.id); loadData() }
-async function removeContact(id) { await contactsApi.deleteContact(id); loadData() }
+async function recordedContact(row) { try { await contactsApi.recordContact(row.id); loadData(); ElMessage.success('已记录') } catch { ElMessage.error('操作失败') } }
+async function removeContact(id) { try { await contactsApi.deleteContact(id); loadData() } catch { ElMessage.error('删除失败') } }
 onMounted(loadData)
 </script>

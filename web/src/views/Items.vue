@@ -49,6 +49,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import * as itemsApi from '../api/items'
 
 const items = ref([])
@@ -66,18 +67,23 @@ function getWarrantyEnd(row) {
 }
 
 async function loadData() {
-  items.value = await itemsApi.getItems()
-  warrantyItems.value = await itemsApi.getWarrantyExpiring()
-  idleItems.value = await itemsApi.getIdleItems()
+  try {
+    items.value = await itemsApi.getItems()
+    warrantyItems.value = await itemsApi.getWarrantyExpiring()
+    idleItems.value = await itemsApi.getIdleItems()
+  } catch { ElMessage.error('加载物品数据失败') }
 }
 
 function editItem(row) { editing.value = true; form.value = { ...row }; dialogVisible.value = true }
-async function toggleIdle(row) { await itemsApi.updateItem(row.id, { ...row, isIdle: !row.isIdle }); loadData() }
+async function toggleIdle(row) { try { await itemsApi.updateItem(row.id, { ...row, isIdle: !row.isIdle }); loadData() } catch { ElMessage.error('操作失败') } }
 async function saveItem() {
-  if (editing.value) { await itemsApi.updateItem(form.value.id, form.value) } else { await itemsApi.createItem(form.value) }
-  dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', purchaseDate: '', price: 0, warrantyMonths: 0 }; loadData()
+  try {
+    if (editing.value) { await itemsApi.updateItem(form.value.id, form.value) } else { await itemsApi.createItem(form.value) }
+    dialogVisible.value = false; editing.value = false; form.value = { id: null, name: '', purchaseDate: '', price: 0, warrantyMonths: 0 }; loadData()
+    ElMessage.success(editing.value ? '更新成功' : '添加成功')
+  } catch { ElMessage.error('保存失败') }
 }
-async function deleteItem(id) { await itemsApi.deleteItem(id); loadData() }
+async function deleteItem(id) { try { await itemsApi.deleteItem(id); loadData() } catch { ElMessage.error('删除失败') } }
 
 onMounted(loadData)
 </script>
