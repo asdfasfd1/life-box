@@ -11,8 +11,8 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     List<Item> findByIsIdleTrue();
 
-    @Query("SELECT i FROM Item i WHERE i.warrantyMonths IS NOT NULL AND i.purchaseDate IS NOT NULL " +
-           "AND i.purchaseDate <= CURRENT_DATE " +
-           "AND FUNCTION('DATE_ADD', i.purchaseDate, i.warrantyMonths) BETWEEN CURRENT_DATE AND FUNCTION('DATE_ADD', CURRENT_DATE, 7)")
+    @Query(value = "SELECT * FROM items i WHERE i.warranty_months IS NOT NULL AND i.purchase_date IS NOT NULL " +
+           "AND i.purchase_date <= CURDATE() " +
+           "AND DATE_ADD(i.purchase_date, INTERVAL i.warranty_months MONTH) BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)", nativeQuery = true)
     List<Item> findItemsWithWarrantyExpiringSoon();
 }
